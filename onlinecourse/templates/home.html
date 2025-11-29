@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Список курсів</h1>
+<ul>
+{% for course in courses %}
+    <li><a href="{% url 'onlinecourse:course_detail' course.id %}">{{ course.title }}</a></li>
+{% empty %}
+    <li>Курсів немає</li>
+{% endfor %}
+</ul>
+{% endblock %}

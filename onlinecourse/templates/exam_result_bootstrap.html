@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Результат екзамену</h2>
+    <hr>
+
+    {% if grade >= 50 %}
+    <div class="alert alert-success">
+        <strong>Вітаємо, {{ user.first_name }}!</strong>
+        Ви склали екзамен з результатом {{ grade }} / 100.
+    </div>
+    {% else %}
+    <div class="alert alert-danger">
+        <strong>На жаль…</strong>
+        Ви не склали екзамен. Ваш результат: {{ grade }} / 100.
+    </div>
+    <a href="{% url 'onlinecourse:course_detail' course.id %}" class="btn btn-danger mb-4">
+        Спробувати ще раз
+    </a>
+    {% endif %}
+
+    <h3>Деталі по питаннях</h3>
+    <hr>
+
+    {% for question in course.question_set.all %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5>{{ question.content }}</h5>
+        </div>
+
+        <div class="card-body">
+
+            {% for choice in question.choice_set.all %}
+                {% if choice in choices %}
+                    {% if choice.is_correct %}
+                        <p class="text-success"><strong>Правильна відповідь:</strong> {{ choice.content }}</p>
+                    {% else %}
+                        <p class="text-danger"><strong>Помилковий вибір:</strong> {{ choice.content }}</p>
+                    {% endif %}
+                {% else %}
+                    {% if choice.is_correct %}
+                        <p class="text-warning"><strong>Правильна відповідь (не вибрана):</strong> {{ choice.content }}</p>
+                    {% else %}
+                        <p class="text-muted">{{ choice.content }}</p>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

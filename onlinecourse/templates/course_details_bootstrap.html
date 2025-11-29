@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Назва курсу -->
+    <h1>{{ course.title }}</h1>
+
+    <!-- Опис -->
+    <p>{{ course.description }}</p>
+
+    <!-- Ціна -->
+    <strong>Ціна: {{ course.price }} грн</strong>
+
+    <hr>
+
+    <!-- ВИКЛАДАЧ -->
+    <h3>Викладач</h3>
+    {% if course.instructors.count > 0 %}
+        <ul>
+            {% for instr in course.instructors.all %}
+            <li>
+                <strong>{{ instr.user.first_name }} {{ instr.user.last_name }}</strong><br>
+                <em>Логін: {{ instr.user.username }}</em>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Викладача ще не призначено.</p>
+    {% endif %}
+
+    <hr>
+
+    <!-- УРОКИ -->
+    <h3>Уроки</h3>
+    <ul>
+        {% for lesson in course.lesson_set.all %}
+            <li class="mb-3">
+                <h5>{{ lesson.title }}</h5>
+                <p>{{ lesson.content }}</p>
+            </li>
+        {% empty %}
+            <li>Уроків ще немає.</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <!-- ========== ЕКЗАМЕН ========== -->
+    {% if user.is_authenticated %}
+    <br>
+    <button class="btn btn-primary btn-block" data-toggle="collapse" data-target="#exam">
+        Почати екзамен
+    </button>
+
+    <div id="exam" class="collapse mt-3">
+
+        <form id="questionform" action="{% url 'onlinecourse:submit' course.id %}" method="POST">
+            {% csrf_token %}
+
+            {% for question in course.question_set.all %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>{{ question.content }}</h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="form-group">
+                        {% for choice in question.choice_set.all %}
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input type="checkbox"
+                                       name="choice_{{ choice.id }}"
+                                       class="form-check-input"
+                                       id="choice{{ choice.id }}"
+                                       value="{{ choice.id }}">
+                                {{ choice.content }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <input class="btn btn-success btn-block mt-3" type="submit" value="Надіслати">
+
+        </form>
+
+    </div>
+
+    {% else %}
+        <p><strong>Щоб пройти екзамен — увійдіть у свій акаунт.</strong></p>
+    {% endif %}
+
+    <hr>
+
+</div>
+
+{% endblock %}
